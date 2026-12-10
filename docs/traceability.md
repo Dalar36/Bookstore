@@ -6,6 +6,7 @@ Filled on 2026-12-10 (T13) from real runs only. Anything not listed as run is **
 ## Run basis
 Environment: Node v22.23.5, local wrangler/vitest only, no `--remote`, no commits, `package-lock.json` diff empty.
 Final runs (2026-12-10, stand-alone): `typecheck` exit 0; `test:unit` 3 files, 38 tests passed; `test:ui` 1 file, 2 tests passed; `test:integration` 20 files, 211 tests passed (164.55 s), recorded in evidence/tests/t0-x5-integration.txt. An earlier run that overlapped a leftover test process had one health-check timeout (harness.test.ts); the stand-alone re-run is the evidence.
+After T11 and X6 (2026-12-10): `test:ui` 5 files, 21 tests passed with a fake fetch (catalog, search, detail, courses, app); `typecheck` exit 0; `build` exit 0. `test:integration` was not re-run for that change and no `src/` route or migration file changed. The student then checked the pages in a local browser; the screenshots are in `evidence/browser/` (`OnlineBookstore1.png`, `OnlineBookstore2.png`). I listed those files but did not open them.
 
 ## Matrix (official ACs)
 | AC | Spec | Migration / SQL | Worker / UI | Test / evidence | Last actual result |
@@ -25,11 +26,11 @@ Final runs (2026-12-10, stand-alone): `typecheck` exit 0; `test:unit` 3 files, 3
 | AC-ORDER-07 | 002 spec.md | 0001 | src/services/validate-purchase.ts | tests/unit/validate-purchase.test.ts, purchase.test.ts | Pass (20-file run) |
 | AC-ORDER-08 | 002 spec.md |  | src/index.ts write guard | tests/integration/guard-envelope.test.ts | Pass (20-file run) |
 | AC-ORDER-09 | 002 spec.md |  | src/http.ts, src/routes/orders.ts | tests/integration/guard-envelope.test.ts | Pass for 400/403/404/409; the 500 INTERNAL_ERROR path was never exercised |
-| AC-UI-01 | 001 spec.md |  | React not implemented | none | Not run |
-| AC-UI-02 | 001 spec.md |  | React not implemented | none | Not run |
-| AC-UI-03 | 001 spec.md |  | React not implemented | none | Not run |
-| AC-UI-04 | 002 spec.md |  | React not implemented | none | Not run |
-| AC-UI-05 | 002 spec.md |  | React not implemented | none | Not run |
+| AC-UI-01 | 001 spec.md |  | client/components/BookCatalog.tsx, client/App.tsx | tests/ui/catalog.test.tsx, tests/ui/app.test.tsx; student browser check (evidence/browser/) | Partial: UI tests passed (21 tests in 5 files, fake fetch) and the student checked the page in a local browser (screenshots in evidence/browser/, not opened by me); no automated end-to-end test |
+| AC-UI-02 | 001 spec.md |  | client/components/KeywordSearch.tsx, client/api.ts | tests/ui/search.test.tsx; student browser check (evidence/browser/) | Partial: UI tests passed (21 tests in 5 files, fake fetch) and the student checked the page in a local browser (screenshots in evidence/browser/, not opened by me); no automated end-to-end test |
+| AC-UI-03 | 001 spec.md |  | client/components/BookDetail.tsx, StatusMessage.tsx and the loading/empty/error states of the other components | tests/ui/detail.test.tsx, catalog.test.tsx, search.test.tsx; student browser check (evidence/browser/) | Partial: UI tests passed (21 tests in 5 files, fake fetch) and the student checked the page in a local browser (screenshots in evidence/browser/, not opened by me); no automated end-to-end test |
+| AC-UI-04 | 002 spec.md |  | purchase form not implemented (T12 skipped) | none | Not run |
+| AC-UI-05 | 002 spec.md |  | purchase form not implemented (T12 skipped) | none | Not run |
 | AC-UI-06 | not specified |  | React not implemented | none | Not run |
 | AC-UI-07 | not specified |  | React not implemented | none | Not run |
 | AC-EVT-01 | 003 spec.md (mapping table) | migrations/0002_events_lite.sql | src/services/events.ts (not wired into the Worker) | events-drain.test.ts (AC-EVT-L-01, 02) | Partial: local list and drain with an injected publisher pass; Queue delivery Not run (unmet) |
@@ -57,6 +58,7 @@ Final runs (2026-12-10, stand-alone): `typecheck` exit 0; `test:unit` 3 files, 3
 | AC-EXT-05 | 004 spec.md | 0003 | src/services/courses.ts | courses-api.test.ts | Pass (20-file run) |
 | AC-EXT-06 | 004 spec.md |  | src/index.ts | courses-api.test.ts | Pass (20-file run) |
 | AC-EVT-L-01 to L-10 | 003 spec.md | 0002 | src/services/events.ts | events-*.test.ts | Pass (20-file run) |
+| Course-textbook view (X6; the 004 spec defines no AC id for it) | 004 spec.md | 0003, sql/seed-textbooks.sql | client/components/CourseTextbooks.tsx, client/App.tsx | tests/ui/courses.test.tsx, tests/ui/app.test.tsx (fake fetch); student browser check (evidence/browser/) | Covered by UI tests (loaded, loading, empty, error; Required/Recommended badges) and the student's local browser check; same limits as AC-UI-01 to 03 (screenshots not opened by me, no end-to-end test) |
 
 ## Recorded as unmet or not run
-FTS5 (UNMET-001); Core B Queue, Vectorize and RAG; Queue and cron parts of AC-EVT-01, 03 and 04 (UNMET-002, UNMET-003); AC-EVT-05 (UNMET-004); the 500 INTERNAL_ERROR path; all React work (T11, T12, X6, AC-UI-01 to 07); AC-SEARCH-06 and CHG-001; AC-SEM, AC-RAG, AC-SEC-01. Browser evidence, deployment and the Time Travel restore point were not done.
+FTS5 (UNMET-001); Core B Queue, Vectorize and RAG; Queue and cron parts of AC-EVT-01, 03 and 04 (UNMET-002, UNMET-003); AC-EVT-05 (UNMET-004); the 500 INTERNAL_ERROR path; the purchase form (T12) and AC-UI-04 to 07 (AC-UI-01 to 03 are Partial, see the matrix); AC-SEARCH-06 and CHG-001; AC-SEM, AC-RAG, AC-SEC-01. Deployment and the Time Travel restore point were not done; browser evidence exists only as the student's screenshots in evidence/browser/ (not opened by me).
