@@ -37,7 +37,7 @@ Read-only catalog and keyword search over D1, served by the Worker and shown in 
 - **FR-SEARCH-03:** Only `title` and `author` are matched (not description). A book appears at most once.
 - **FR-SEARCH-04:** Case folding is whatever SQLite `LIKE` provides: ASCII letters are case-insensitive; non-ASCII letters are **not** folded. Documented limitation (seed data is English).
 - **FR-SEARCH-05:** Results are ordered `title, id` (default binary collation) and limited to 10.
-- **FR-SEARCH-06:** `q` must be present and non-empty, and at most 100 characters (JavaScript string length); otherwise 400 `INVALID_INPUT`. Exactly 100 is accepted. `q` is not trimmed; behavior for whitespace-only `q` is unspecified (reserved for CHG-001) except that it must not return 500.
+- **FR-SEARCH-06 (amended by CHG-002):** `q` must be present and non-empty, at most 100 characters (JavaScript string length), **and** the UTF-8 byte length of the bound pattern `'%' + escaped(q) + '%'` must be at most 50 bytes (Cloudflare D1 rejects longer LIKE patterns with "LIKE or GLOB pattern too complex"). Otherwise 400 `INVALID_INPUT`; no input may return 500. In practice `q` can be at most 48 ASCII characters; each `%`, `_` or `\` counts twice and non-ASCII characters count by their UTF-8 bytes. `q` is not trimmed; behavior for whitespace-only `q` is unspecified (reserved for CHG-001) except that it must not return 500.
 - **FR-SEARCH-07:** No match returns 200 `{"books":[]}`.
 - **FR-UI-01:** The catalog loads from `/api/books` and `/api/categories` on mount, grouped under category headings in category id order. No hard-coded books outside UI tests.
 - **FR-UI-02:** The search form is controlled and submit-only, locks while pending, and calls `/api/books/search`. Client-side filtering of loaded books is not search.
@@ -56,13 +56,13 @@ Seed expectation (sql/books.sample.json): `database` matches titles of ids 10, 1
 | AC-SEARCH-05 | missing `q` and `q=` return 400 `INVALID_INPUT` in the error envelope | integration |
 | AC-CAT-01 | `/api/categories` returns exactly the rows of `SELECT id,name FROM categories ORDER BY id`; `/api/books` returns exactly `SELECT COUNT(*) FROM books` books ordered by id, with integer `priceCents`/`stock` and `description` omitted when NULL | integration |
 | AC-CAT-02 | `/api/books/1` returns 200 equal to the database row; ids `999999`, `0` and `abc` return 404 `NOT_FOUND` envelope | integration |
-| AC-CAT-03 | `q` of 100 characters returns 200; 101 characters returns 400 `INVALID_INPUT` | integration |
+| AC-CAT-03 (amended by CHG-002) | a `q` whose bound pattern is at most 50 bytes returns 200; the first `q` whose pattern exceeds 50 bytes (49 ASCII characters; 25 Cyrillic characters; 13 emoji; 25 wildcard characters) and any `q` of 101 or more characters return 400 `INVALID_INPUT`; a sweep of lengths 1..110 never returns 500 | integration |
 | AC-UI-01 | the catalog renders N books where N equals the API/SQL count, showing id-matching title, price and stock, grouped by category | UI test (fake fetch) + manual browser by the student |
 | AC-UI-02 | submitting the form sends one request to `/api/books/search?q=…` (encoded) and renders exactly the returned books; the submit is locked while pending | UI test + manual browser: displayed IDs equal direct SQL |
 | AC-UI-03 | loading, empty ("No match"), error and book-detail states render; a title containing `<script>` is shown as text | UI test + manual browser |
 
 ## Edge cases to test (non-exhaustive)
-Unicode and multi-byte `q` must not 500 (no case-fold claim); `q` containing `'` or `--` is treated as data; repeated `q` parameters use the first value (documented, not an AC); a very long `q` is rejected before touching D1.
+Unicode and multi-byte `q` must not 500 (no case-fold claim); `q` containing `'` or `--` is treated as data; repeated `q` parameters use the first value (documented, not an AC); a very long `q` is rejected before touching D1. The 50-byte pattern limit is the platform constraint behind CHG-002.
 
 ## Traceability
 Rows for the ACs above are filled in docs/traceability.md only after real runs (T13). Today every AC is **Not run**.

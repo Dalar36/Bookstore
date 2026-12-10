@@ -1,5 +1,7 @@
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
-import {openTestDb, TABLES, type TestDb} from '../fixtures/db';
+import {openTestDb, type TestDb} from '../fixtures/db';
+
+const CORE_TABLES = ['categories', 'books', 'customers', 'orders', 'order_items', 'order_events'] as const;
 import {counts, resetFixture, setStock, stockOf} from '../fixtures/data';
 
 // T2 — the two local Workers and their fixtures (specs/002-purchase/tasks.md).
@@ -39,7 +41,7 @@ describe('migrated local state and fixture reset', () => {
   for (const [name, get] of [['default', () => dbDefault], ['writes', () => dbWrites]] as const) {
     it(name + ' state has all six tables', async () => {
       const names = (await get().rows<{name: string}>("SELECT name FROM sqlite_master WHERE type = 'table'")).map(r => r.name);
-      for (const t of TABLES) expect(names).toContain(t);
+      for (const t of CORE_TABLES) expect(names).toContain(t);
     });
     it(name + ' reset restores the exact fixture after a mutation', async () => {
       const t = get();

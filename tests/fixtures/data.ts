@@ -24,3 +24,19 @@ export const counts = async (t: TestDb) => ({
   orders: await t.count('orders'), items: await t.count('order_items'), events: await t.count('order_events'),
 });
 export const setStock = async (t: TestDb, id: number, stock: number) => { await t.run('UPDATE books SET stock = ? WHERE id = ?', stock, id); };
+
+// Creates one order, item and order.created event with the same four statements as the purchase batch (spec 002).
+// createdAt ('YYYY-MM-DD HH:MM:SS') overrides orders.created_at so tests can build multi-day data.
+export async function buy(t: TestDb, o: {customerId?: number; bookId?: number; qty?: number; key?: string; createdAt?: string} = {}): Promise<{orderId: number; eventId: number}> {
+  const customerId = o.customerId ?? 1, bookId = o.bookId ?? 1, qty = o.qty ?? 1, key = o.key ?? crypto.randomUUID();
+  await t.db.batch([
+    t.db.prepare('INSERT INTO orders (customer_id, request_key) VALUES (?, ?)').bind(customerId, key),
+    t.db.prepare('UPDATE books SET stock = stock - ? WHERE id = ?').bind(qty, bookId),
+    t.db.prepare('INSERT INTO order_items (order_id, book_id, quantity, unit_price_cents) SELECT o.id, ?, ?, (SELECT price_cents FROM books WHERE id = ?) FROM orders o WHERE o.request_key = ?').bind(bookId, qty, bookId, key),
+    t.db.prepare("INSERT INTO order_events (order_id, event_type) SELECT id, 'order.created' FROM orders WHERE request_key = ?").bind(key),
+  ]);
+  const order = (await t.rows<{id: number}>('SELECT id FROM orders WHERE request_key = ?', key))[0]!;
+  if (o.createdAt) await t.run('UPDATE orders SET created_at = ? WHERE id = ?', o.createdAt, order.id);
+  const event = (await t.rows<{id: number}>('SELECT id FROM order_events WHERE order_id = ?', order.id))[0]!;
+  return {orderId: order.id, eventId: event.id};
+}

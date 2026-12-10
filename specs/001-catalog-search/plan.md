@@ -34,7 +34,7 @@ LIMIT 10;
 Both placeholders receive the same bound pattern. List and detail queries are plain `SELECT` with `ORDER BY id` / `WHERE id = ?`. A leading-wildcard `LIKE` cannot use a B-tree index; T10 records `EXPLAIN QUERY PLAN` and does not claim index use.
 
 ## Validation order (search)
-1. `q` absent or empty: 400. 2. `q` longer than 100: 400. 3. Escape, bind, query. Mapping happens in the route; the service only runs SQL.
+1. `q` absent or empty: 400. 2. `q` longer than 100 characters: 400. 3. UTF-8 byte length of `'%' + escaped(q) + '%'` over 50 (D1 LIKE limit, CHG-002): 400. 4. Escape, bind, query. Mapping happens in the route; the service only runs SQL.
 
 ## Router
 Exact paths (`/api/books/search`, `/api/books/semantic`) are matched before `/api/books/:id`. The detail route accepts `^/api/books/\d+$` and returns 404 for 0 and for ids that are not safe integers; non-numeric ids fall through to the existing JSON 404.

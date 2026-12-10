@@ -93,6 +93,9 @@ Derived from sql/books.sample.json: 4 categories, 2 customers (`demoIdentifier` 
 ## Not in this model
 processed_events and sales_daily (Core B), extension tables (004), a widened `event_type` CHECK (a later Core B migration would have to rebuild or replace it).
 
+## Extension tables (added by spec 004)
+The textbook extension adds two tables outside the six-table Core A schema: `courses` and `course_books` (junction between courses and books, composite primary key, `requirement` column). They live in a separate migration (`0003_textbook_extension.sql`) and are defined in specs/004-textbook-extension/data-model.md. Core A tables and constraints are unchanged.
+
 ## Known type-affinity gap (not part of the approved schema)
 SQLite accepts non-integer values in INTEGER columns in some cases (for example text that is not numeric, which also compares greater than 0). The Worker validates integers before writing, so this is not reachable through the API. `STRICT` tables or `typeof()` checks would close it; they are **not** applied unless the student approves a schema change.
 
