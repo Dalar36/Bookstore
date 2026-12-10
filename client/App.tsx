@@ -1,15 +1,15 @@
 import {useEffect, useState} from 'react';
 import {getHealth} from './api';
+import {BookCatalog} from './components/BookCatalog';
+import {BookDetail} from './components/BookDetail';
+import {CourseTextbooks} from './components/CourseTextbooks';
+import {KeywordSearch} from './components/KeywordSearch';
 import {StatusMessage} from './components/StatusMessage';
-const modules = [
-  ['Catalog & keyword search', 'Lab 1', 'Build the relational schema, SQL APIs and catalog components.'],
-  ['Purchase & receipt', 'Lab 2', 'Implement atomic purchases, stock integrity and idempotency.'],
-  ['Semantic search & recommendations', 'Lab 3', 'Add Queue processing, Vectorize and grounded RAG.'],
-  ['Individual extension', 'Lab 3', 'Add a meaningful relationship, migration, API and UI.'],
-];
+
 export default function App() {
   const [health, setHealth] = useState<'loading' | 'ok' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     setHealth('loading');
@@ -18,14 +18,16 @@ export default function App() {
     return () => controller.abort();
   }, [attempt]);
   return <>
-    <header><div className="container"><p className="eyebrow">Database Theory &amp; Application · 2026</p><h1>Online Bookstore</h1><p>Full-stack capstone / Lab 0 starter</p></div></header>
+    <header><div className="container"><p className="eyebrow">Database Theory &amp; Application · 2026</p><h1>Online Bookstore</h1><p>Catalog, keyword search and course textbooks</p></div></header>
     <main className="container">
       <section aria-labelledby="health"><h2 id="health">Environment check</h2>
         <StatusMessage error={health === 'error'}>{health === 'loading' ? 'Checking Worker and D1…' : health === 'ok' ? 'Worker and D1 connected (SELECT 1).' : 'Worker or D1 unavailable. Check the local terminal and retry.'}</StatusMessage>
         <button disabled={health === 'loading'} onClick={() => setAttempt(n => n + 1)}>Check again</button>
       </section>
-      <h2>Build your bookstore</h2><p>These features are not implemented yet. No sample books are displayed as database results.</p>
-      <div className="modules">{modules.map(([name, lab, desc]) => <section key={name}><p className="eyebrow">{lab} · Not implemented</p><h3>{name}</h3><p>{desc}</p></section>)}</div>
-    </main><footer className="container">Synthetic data only · Simulated purchases · D1 is the source of truth</footer>
+      <section aria-labelledby="search"><h2 id="search">Search</h2><KeywordSearch onSelect={setSelectedId} /></section>
+      <section aria-labelledby="catalog"><h2 id="catalog">Catalog</h2><BookCatalog onSelect={setSelectedId} /></section>
+      <section aria-labelledby="detail"><h2 id="detail">Book details</h2><BookDetail id={selectedId} /></section>
+      <section aria-labelledby="courses"><h2 id="courses">Course textbooks</h2><CourseTextbooks /></section>
+    </main><footer className="container">Synthetic data only · D1 is the source of truth</footer>
   </>;
 }

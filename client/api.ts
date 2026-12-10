@@ -1,4 +1,4 @@
-import type {Book, Category, Health, Purchase, Receipt, RankedBook} from './types';
+import type {Book, Category, Course, CourseBook, Health, Purchase, Receipt, RankedBook} from './types';
 export type ErrorCode = 'INVALID_INPUT' | 'WRITES_DISABLED' | 'CUSTOMER_NOT_FOUND' | 'BOOK_NOT_FOUND' |
   'INSUFFICIENT_STOCK' | 'IDEMPOTENCY_CONFLICT' | 'RATE_LIMITED' | 'DEPENDENCY_UNAVAILABLE' |
   'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'UNKNOWN';
@@ -27,3 +27,5 @@ export const purchase = (body: Purchase) => json<Receipt>('/api/orders', {method
 export const getOrderStatus = (id: number, key: string) => json<{status: 'pending' | 'processed'}>(`/api/orders/${id}/status`, {headers: {'X-Request-Key': key}});
 export const semanticSearch = (q: string, signal?: AbortSignal) => json<{books: RankedBook[]}>(`/api/books/semantic?q=${encodeURIComponent(q)}`, {signal});
 export const recommend = (question: string, signal?: AbortSignal) => json<{answer: string; books: Book[]}>('/api/recommendations', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question}), signal});
+export const getCourses = () => json<{courses: Course[]}>('/api/courses');
+export const getCourseBooks = (id: number) => json<{course: Course; books: CourseBook[]}>(`/api/courses/${id}/books`);

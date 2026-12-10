@@ -4,3 +4,5 @@ export type Purchase = {customerId: number; bookId: number; qty: number; request
 export type Receipt = {orderId: number; bookId: number; qty: number; unitPriceCents: number; totalCents: number};
 export type RankedBook = Book & {score: number};
 export type Health = {status: 'ok'; d1: 1};
+export type Course = {id: number; code: string; title: string; semester: string};
+export type CourseBook = Book & {requirement: 'required' | 'recommended'};
