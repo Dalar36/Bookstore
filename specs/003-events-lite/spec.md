@@ -14,7 +14,7 @@ Tests call the functions through the local D1 binding (the same way the concurre
 - **UNMET-002:** Cloudflare Queue producer/consumer, retry and dead-letter handling; the Queue half of AC-EVT-01 and AC-EVT-03.
 - **UNMET-003:** the scheduled (cron) drain half of AC-EVT-04.
 - **UNMET-004:** AC-EVT-05 (request-key-scoped order status endpoint).
-- Still unmet from before: FTS5, Vectorize, RAG, extension UI (unless approved separately).
+- Still unmet from before: Vectorize and RAG (FTS5 was added by spec 005; the extension UI by X6).
 
 ## Mapping to the official course ACs
 | Official AC (docs/course-plan.md) | Covered by | Coverage |

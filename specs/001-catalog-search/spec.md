@@ -16,7 +16,7 @@
 Read-only catalog and keyword search over D1, served by the Worker and shown in React. D1 is authoritative for every title, price and stock value; React never supplies them.
 
 ## Out of scope / Unmet
-- **UNMET-001: FTS5** (course Lab 2 Step 3, `0002_fts.sql`). Not implemented. Search is `LIKE` substring matching only. Record as unmet in traceability.
+- **UNMET-001: FTS5** (course Lab 2 Step 3, `0002_fts.sql`). Not implemented in 001, whose search is `LIKE` only. **Resolved later by spec 005** (migration `0004_fts.sql`, opt-in `mode=fts`; `LIKE` stays the default). Status of the resolution: docs/traceability.md.
 - AC-SEARCH-06 / CHG-001 (whitespace trimming). Unspecified; implement only if time remains and the student approves a CHG.
 - Pagination, API category filter, sorting options, admin/CRUD routes, semantic search, recommendations, extension 004, Durable Objects, remote deployment.
 

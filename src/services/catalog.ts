@@ -30,6 +30,16 @@ export async function searchBooks(db: D1Database, q: string): Promise<Book[]> {
   return results.map(toBook);
 }
 
+// FTS5 search (opt-in mode=fts). ftsQuery comes from buildFtsQuery and is bound, never concatenated.
+// Columns are qualified because title and author exist in both books and books_fts.
+const BOOK_COLUMNS_B = 'b.id, b.category_id AS categoryId, b.title, b.author, b.price_cents AS priceCents, b.stock, b.description';
+export async function searchBooksFts(db: D1Database, ftsQuery: string): Promise<Book[]> {
+  const {results} = await db.prepare(
+    'SELECT ' + BOOK_COLUMNS_B + ' FROM books_fts JOIN books b ON b.id = books_fts.rowid WHERE books_fts MATCH ? ORDER BY bm25(books_fts), b.id LIMIT 10')
+    .bind(ftsQuery).all<BookRow>();
+  return results.map(toBook);
+}
+
 // Returns null for ids that are not positive safe integers or do not exist.
 export async function getBook(db: D1Database, rawId: string): Promise<Book | null> {
   const id = Number(rawId);

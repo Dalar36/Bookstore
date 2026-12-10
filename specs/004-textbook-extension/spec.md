@@ -8,7 +8,7 @@
 A read-only many-to-many link between university courses and the books they use, with the requirement level on the link: courses and a junction table `course_books` (composite primary key), seed rows, and two GET endpoints, one of which is a JOIN.
 
 ## Out of scope / unmet
-Course CRUD or admin routes, purchase-from-course flows, and the React course selector (**X6, optional, not approved**). FTS5, Core B Queue, Vectorize and RAG remain unmet.
+Course CRUD or admin routes, purchase-from-course flows, and the React course selector (**X6, optional, not approved**). Core B Queue, Vectorize and RAG remain unmet (FTS5 was added by spec 005).
 
 ## User stories
 - **US-X1:** As a student, I choose a course and see the books it requires or recommends, with price and stock from the database.

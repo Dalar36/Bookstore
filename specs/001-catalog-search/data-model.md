@@ -85,7 +85,7 @@ CREATE TABLE order_events (
 - **Money:** integer cents; no floating point anywhere.
 - **Timestamps:** TEXT UTC from `CURRENT_TIMESTAMP`.
 - **Indexes:** primary keys and UNIQUE constraints create their own indexes. Added: `idx_books_category`, `idx_orders_customer`, `idx_items_book` (foreign-key lookups). No index for substring search (cannot help a leading wildcard).
-- **FTS5:** not created (UNMET-001). Export-based D1 backup is therefore not blocked in Core A.
+- **FTS5:** added later by spec 005 (migration `0004_fts.sql`): the `books_fts` virtual table is a derived, rebuildable index kept in sync by triggers. It does not change the six Core A tables or their constraints. Platform limit: D1 cannot export a database that contains a virtual table (use a Time Travel restore point). Details: specs/005-fts-search/data-model.md.
 
 ## Seed (sql/seed.sql, built in T8)
 Derived from sql/books.sample.json: 4 categories, 2 customers (`demoIdentifier` becomes `demo_code`: `demo-a`, `demo-b`; `display_name` proposed as `Demo Customer A`/`Demo Customer B`), 12 books with the file's prices and stock. Idempotent: `INSERT … ON CONFLICT(id) DO NOTHING`, never an UPDATE, so stock and purchases are preserved on re-seed. Expected per-category counts: Databases 6, Programming 2, AI 2, Software Engineering 2. Synthetic data only.

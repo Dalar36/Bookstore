@@ -8,6 +8,8 @@ Environment: Node v22.23.5, local wrangler/vitest only, no `--remote`, no commit
 Final runs (2026-12-10, stand-alone): `typecheck` exit 0; `test:unit` 3 files, 38 tests passed; `test:ui` 1 file, 2 tests passed; `test:integration` 20 files, 211 tests passed (164.55 s), recorded in evidence/tests/t0-x5-integration.txt. An earlier run that overlapped a leftover test process had one health-check timeout (harness.test.ts); the stand-alone re-run is the evidence.
 After T11 and X6 (2026-12-10): `test:ui` 5 files, 21 tests passed with a fake fetch (catalog, search, detail, courses, app); `typecheck` exit 0; `build` exit 0. `test:integration` was not re-run for that change and no `src/` route or migration file changed. The student then checked the pages in a local browser; the screenshots are in `evidence/browser/` (`OnlineBookstore1.png`, `OnlineBookstore2.png`). I listed those files but did not open them.
 
+After B1 (FTS5, 2026-12-10): `typecheck` exit 0; `test:unit` 4 files passed; `test:ui` 5 files; `build` exit 0; `test:integration` **22 files passed, exit 0**; `package-lock.json` unchanged. Rows marked "22-file run" refer to this run.
+
 ## Matrix (official ACs)
 | AC | Spec | Migration / SQL | Worker / UI | Test / evidence | Last actual result |
 |---|---|---|---|---|---|
@@ -59,6 +61,15 @@ After T11 and X6 (2026-12-10): `test:ui` 5 files, 21 tests passed with a fake fe
 | AC-EXT-06 | 004 spec.md |  | src/index.ts | courses-api.test.ts | Pass (20-file run) |
 | AC-EVT-L-01 to L-10 | 003 spec.md | 0002 | src/services/events.ts | events-*.test.ts | Pass (20-file run) |
 | Course-textbook view (X6; the 004 spec defines no AC id for it) | 004 spec.md | 0003, sql/seed-textbooks.sql | client/components/CourseTextbooks.tsx, client/App.tsx | tests/ui/courses.test.tsx, tests/ui/app.test.tsx (fake fetch); student browser check (evidence/browser/) | Covered by UI tests (loaded, loading, empty, error; Required/Recommended badges) and the student's local browser check; same limits as AC-UI-01 to 03 (screenshots not opened by me, no end-to-end test) |
+| AC-FTS-01 (backfill, one document per book) | 005 spec.md | migrations/0004_fts.sql |  | tests/integration/fts-schema.test.ts | Pass (22-file run) |
+| AC-FTS-02 (insert sync) | 005 spec.md | 0004 |  | fts-schema.test.ts | Pass (22-file run) |
+| AC-FTS-03 (update sync) | 005 spec.md | 0004 |  | fts-schema.test.ts | Pass (22-file run) |
+| AC-FTS-04 (delete sync) | 005 spec.md | 0004 |  | fts-schema.test.ts | Pass (22-file run) |
+| AC-FTS-05 (other columns untouched) | 005 spec.md | 0004 |  | fts-schema.test.ts | Pass (22-file run) |
+| AC-FTS-06 (hostile input never 500) | 005 spec.md |  | src/routes/catalog.ts, src/services/fts-query.ts | tests/integration/fts-search.test.ts | Pass (22-file run) |
+| AC-FTS-07 (results, mode switch, differences from LIKE) | 005 spec.md |  | src/services/catalog.ts (searchBooksFts) | fts-search.test.ts (independent reference) | Pass (22-file run) |
+| AC-FTS-08 (rebuild) | 005 spec.md | 0004 |  | fts-schema.test.ts | Pass (22-file run) |
+| AC-FTS-09 (query builder) | 005 spec.md |  | src/services/fts-query.ts | tests/unit/fts-query.test.ts | Pass (4-file unit run) |
 
 ## Recorded as unmet or not run
-FTS5 (UNMET-001); Core B Queue, Vectorize and RAG; Queue and cron parts of AC-EVT-01, 03 and 04 (UNMET-002, UNMET-003); AC-EVT-05 (UNMET-004); the 500 INTERNAL_ERROR path; the purchase form (T12) and AC-UI-04 to 07 (AC-UI-01 to 03 are Partial, see the matrix); AC-SEARCH-06 and CHG-001; AC-SEM, AC-RAG, AC-SEC-01. Deployment and the Time Travel restore point were not done; browser evidence exists only as the student's screenshots in evidence/browser/ (not opened by me).
+FTS5 (UNMET-001) is **resolved** by spec 005 (see AC-FTS rows). Remaining: Core B Queue, Vectorize and RAG; Queue and cron parts of AC-EVT-01, 03 and 04 (UNMET-002, UNMET-003); AC-EVT-05 (UNMET-004); the 500 INTERNAL_ERROR path; the purchase form (T12) and AC-UI-04 to 07 (AC-UI-01 to 03 are Partial, see the matrix); AC-SEARCH-06 and CHG-001; AC-SEM, AC-RAG, AC-SEC-01. Deployment and the Time Travel restore point were not done; browser evidence exists only as the student's screenshots in evidence/browser/ (not opened by me).
