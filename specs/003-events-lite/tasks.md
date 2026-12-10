@@ -1,6 +1,6 @@
 # 003-lite — tasks.md
 
-**Status: PROPOSED — NOT APPROVED.** The student approved the spec set on 2026-12-10 and asked for tasks E1–E7 to be executed in the same message; this file stays PROPOSED until the student says otherwise.
+**Status: DONE (T13, 2026-12-10).** E1–E7 were executed tests-first on the student's instruction of 2026-12-10; real results are in the Results section below. Not part of this scope and still unmet: the Cloudflare Queue and cron parts of AC-EVT-01/03/04 and AC-EVT-05.
 Command policy, stop rules and evidence rules are those of specs/002-purchase/tasks.md (local only, Node 22 first on PATH, one test run at a time, no broad process kills, no commits, package-lock.json untouched).
 Every task is tests-first: write the test, see it fail for the right reason, implement, see it pass, report the real output.
 
@@ -39,13 +39,27 @@ Every task is tests-first: write the test, see it fail for the right reason, imp
 - **Test first:** in `events-drain.test.ts` — working publisher called once per event with the stable id and all marked; second drain finds none; failing publisher for one event leaves it unpublished and the next drain retries only it; an empty drain calls nothing and every table is unchanged (row values compared before and after).
 - **Files:** `src/services/events.ts` (`drainOutbox`).
 
+## Results (T13, 2026-12-10)
+Environment: Node v22.23.5, local wrangler/vitest only, no `--remote`, no commits, `package-lock.json` diff empty.
+Final runs (2026-12-10): `typecheck` exit 0; `test:unit` 3 files passed; `test:ui` 1 file passed; `test:integration` **20 files, 211 tests**: the run recorded at 15:05 gave 210 passed and 1 failed (`harness.test.ts > both answer /api/health`, 24 s, while a leftover run was still using the machine); the stand-alone re-run at about 15:06 gave **20 files passed, exit 0** (its test count was not printed).
+
+| Task | Red phase (what really happened) | Green |
+|---|---|---|
+| E1 | `events-schema.test.ts`: 14 failed, `no such table: processed_events` | pass after `migrations/0002_events_lite.sql` |
+| E2, E3, E6, E7 | 17 tests failed against a stub that throws "not implemented" (handler 7, drain 7, atomicity 2, parallel 1) | pass after `src/services/events.ts` |
+| E4, E5 | red only because of the stub, not as independent behaviour proofs | pass |
+
+Observed numbers: rebuild check `rows=6 events=10` equal to the aggregate from `orders`/`order_items`; parallel duplicate handling 20 of 20 trials correct; forced aggregate failure leaves no inbox row on both the insert and the update path and the retry succeeds; a failed publish keeps only that event unpublished and the next drain retries only it; an empty drain leaves every table unchanged.
+
+Caveats: the functions run in the test process through the local D1 binding, not inside the Worker; `src/services/events.ts` is not imported by `src/index.ts` (no route, no Queue, no cron). The Queue and cron parts of AC-EVT-01, 03 and 04 and all of AC-EVT-05 are **unmet**.
+
 ## AC → test map
 | AC | Test file | Result |
 |---|---|---|
-| AC-EVT-L-01 | events-drain.test.ts | Not run |
-| AC-EVT-L-02, 03, 04 | events-drain.test.ts | Not run |
-| AC-EVT-L-05, 09 | events-handler.test.ts | Not run |
-| AC-EVT-L-06, 07 | events-handler.test.ts | Not run |
-| AC-EVT-L-08 | events-atomicity.test.ts | Not run |
-| AC-EVT-L-10 | events-parallel.test.ts | Not run |
-| schema layer | events-schema.test.ts | Not run |
+| AC-EVT-L-01 | events-drain.test.ts | Pass (20-file run) |
+| AC-EVT-L-02, 03, 04 | events-drain.test.ts | Pass (20-file run) |
+| AC-EVT-L-05, 09 | events-handler.test.ts | Pass (20-file run) |
+| AC-EVT-L-06, 07 | events-handler.test.ts | Pass (20-file run) |
+| AC-EVT-L-08 | events-atomicity.test.ts | Pass (20-file run) |
+| AC-EVT-L-10 | events-parallel.test.ts | Pass (20-file run) |
+| schema layer | events-schema.test.ts | Pass (20-file run) |

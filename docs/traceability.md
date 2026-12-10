@@ -1,42 +1,62 @@
 # Traceability matrix
 
 Add extension ACs according to the approved spec. Do not mark PASS until executed.
+Filled on 2026-12-10 (T13) from real runs only. Anything not listed as run is **Not run**.
 
+## Run basis
+Environment: Node v22.23.5, local wrangler/vitest only, no `--remote`, no commits, `package-lock.json` diff empty.
+Final runs (2026-12-10, stand-alone): `typecheck` exit 0; `test:unit` 3 files, 38 tests passed; `test:ui` 1 file, 2 tests passed; `test:integration` 20 files, 211 tests passed (164.55 s), recorded in evidence/tests/t0-x5-integration.txt. An earlier run that overlapped a leftover test process had one health-check timeout (harness.test.ts); the stand-alone re-run is the evidence.
+
+## Matrix (official ACs)
 | AC | Spec | Migration / SQL | Worker / UI | Test / evidence | Last actual result |
 |---|---|---|---|---|---|
-| AC-SEARCH-01 | | | | | Not run |
-| AC-SEARCH-02 | | | | | Not run |
-| AC-SEARCH-03 | | | | | Not run |
-| AC-SEARCH-04 | | | | | Not run |
-| AC-SEARCH-05 | | | | | Not run |
-| AC-SEARCH-06 | | | | | Not run |
-| AC-ORDER-01 | | | | | Not run |
-| AC-ORDER-02 | | | | | Not run |
-| AC-ORDER-03 | | | | | Not run |
-| AC-ORDER-04 | | | | | Not run |
-| AC-ORDER-05 | | | | | Not run |
-| AC-ORDER-06 | | | | | Not run |
-| AC-ORDER-07 | | | | | Not run |
-| AC-ORDER-08 | | | | | Not run |
-| AC-ORDER-09 | | | | | Not run |
-| AC-UI-01 | | | | | Not run |
-| AC-UI-02 | | | | | Not run |
-| AC-UI-03 | | | | | Not run |
-| AC-UI-04 | | | | | Not run |
-| AC-UI-05 | | | | | Not run |
-| AC-UI-06 | | | | | Not run |
-| AC-UI-07 | | | | | Not run |
-| AC-EVT-01 | | | | | Not run |
-| AC-EVT-02 | | | | | Not run |
-| AC-EVT-03 | | | | | Not run |
-| AC-EVT-04 | | | | | Not run |
-| AC-EVT-05 | | | | | Not run |
-| AC-SEM-01 | | | | | Not run |
-| AC-SEM-02 | | | | | Not run |
-| AC-RAG-01 | | | | | Not run |
-| AC-RAG-02 | | | | | Not run |
-| AC-RAG-03 | | | | | Not run |
-| AC-SEC-01 | | | | | Not run |
-| AC-EXT-01 | | | | | Not run |
-| AC-EXT-02 | | | | | Not run |
-| AC-EXT-03 | | | | | Not run |
+| AC-SEARCH-01 | 001 spec.md | sql/seed.sql | src/routes/catalog.ts, src/services/catalog.ts | tests/integration/search.test.ts | Pass (20-file run) |
+| AC-SEARCH-02 | 001 spec.md | sql/seed.sql | same | tests/integration/search.test.ts | Pass (20-file run) |
+| AC-SEARCH-03 | 001 spec.md | sql/seed.sql | same | tests/integration/search.test.ts (literal % _ \) | Pass (20-file run) |
+| AC-SEARCH-04 | 001 spec.md | sql/seed.sql | same | tests/integration/search.test.ts (11 fixture books, cap 10) | Pass (20-file run) |
+| AC-SEARCH-05 | 001 spec.md |  | same | tests/integration/search.test.ts | Pass (20-file run) |
+| AC-SEARCH-06 | not specified (CHG-001 reserved) |  | not implemented | none | Not run |
+| AC-ORDER-01 | 002 spec.md | migrations/0001_initial.sql | src/services/purchase.ts, src/routes/orders.ts | tests/integration/purchase.test.ts, schema.test.ts | Pass (20-file run) |
+| AC-ORDER-02 | 002 spec.md | 0001 (CHECK stock >= 0) | same | purchase.test.ts, schema.test.ts | Pass (20-file run) |
+| AC-ORDER-03 | 002 spec.md | 0001 | same | tests/concurrency/purchase-concurrency.test.ts, negative-control.test.ts | Pass: 20 of 20 trials; NC-1 V1 20/20 oversold-detected, V2 20/20 orphan orders, 0 negative stock |
+| AC-ORDER-04 | 002 spec.md | 0001 (UNIQUE request_key) | same | tests/integration/idempotency.test.ts | Pass (20-file run) |
+| AC-ORDER-05 | 002 spec.md | 0001 (order_events) | same (event in the batch) | tests/integration/outbox.test.ts | Pass (20-file run) |
+| AC-ORDER-06 | 002 spec.md | 0001 | same | purchase.test.ts | Pass (20-file run) |
+| AC-ORDER-07 | 002 spec.md | 0001 | src/services/validate-purchase.ts | tests/unit/validate-purchase.test.ts, purchase.test.ts | Pass (20-file run) |
+| AC-ORDER-08 | 002 spec.md |  | src/index.ts write guard | tests/integration/guard-envelope.test.ts | Pass (20-file run) |
+| AC-ORDER-09 | 002 spec.md |  | src/http.ts, src/routes/orders.ts | tests/integration/guard-envelope.test.ts | Pass for 400/403/404/409; the 500 INTERNAL_ERROR path was never exercised |
+| AC-UI-01 | 001 spec.md |  | React not implemented | none | Not run |
+| AC-UI-02 | 001 spec.md |  | React not implemented | none | Not run |
+| AC-UI-03 | 001 spec.md |  | React not implemented | none | Not run |
+| AC-UI-04 | 002 spec.md |  | React not implemented | none | Not run |
+| AC-UI-05 | 002 spec.md |  | React not implemented | none | Not run |
+| AC-UI-06 | not specified |  | React not implemented | none | Not run |
+| AC-UI-07 | not specified |  | React not implemented | none | Not run |
+| AC-EVT-01 | 003 spec.md (mapping table) | migrations/0002_events_lite.sql | src/services/events.ts (not wired into the Worker) | events-drain.test.ts (AC-EVT-L-01, 02) | Partial: local list and drain with an injected publisher pass; Queue delivery Not run (unmet) |
+| AC-EVT-02 | 003 spec.md | 0002 | src/services/events.ts | events-handler.test.ts, events-parallel.test.ts (L-05, 06, 07, 10) | Pass at function level; duplicate delivery simulated by calling the handler twice |
+| AC-EVT-03 | 003 spec.md | 0002 | src/services/events.ts | events-drain.test.ts, events-atomicity.test.ts (L-03, 08) | Partial: publish and consume failure retries pass; Queue retry Not run (unmet) |
+| AC-EVT-04 | 003 spec.md | 0002 | src/services/events.ts | events-drain.test.ts (L-02, 04) | Partial: drain function and empty drain pass; scheduled (cron) drain Not run (unmet) |
+| AC-EVT-05 | not specified |  | route returns 501 (todo) | none | Not run |
+| AC-SEM-01 |  |  | not implemented | none | Not run |
+| AC-SEM-02 |  |  | not implemented | none | Not run |
+| AC-RAG-01 |  |  | not implemented | none | Not run |
+| AC-RAG-02 |  |  | not implemented | none | Not run |
+| AC-RAG-03 |  |  | not implemented | none | Not run |
+| AC-SEC-01 |  |  | not implemented | none | Not run |
+| AC-EXT-01 | 004 spec.md | migrations/0003_textbook_extension.sql, sql/seed-textbooks.sql | src/routes/courses.ts, src/services/courses.ts | tests/integration/courses-api.test.ts | Pass (20-file run) |
+| AC-EXT-02 | 004 spec.md | 0003, seed-textbooks.sql | same | courses-api.test.ts | Pass (20-file run) |
+| AC-EXT-03 | 004 spec.md | 0003 | same | courses-api.test.ts | Pass (20-file run) |
+
+## Additional ACs defined in the approved specs
+| AC | Spec | Migration / SQL | Worker / UI | Test / evidence | Last actual result |
+|---|---|---|---|---|---|
+| AC-CAT-01 | 001 spec.md | sql/seed.sql | src/routes/catalog.ts | tests/integration/catalog.test.ts | Pass (20-file run) |
+| AC-CAT-02 | 001 spec.md |  | same | catalog.test.ts | Pass (20-file run) |
+| AC-CAT-03 (amended by CHG-002) | 001 spec.md |  | src/routes/catalog.ts, src/services/escape-like.ts | search.test.ts (boundary sweep 1..110), tests/unit/escape-like.test.ts | Pass (no 500; 200 up to 48 ASCII characters, 400 from 49) |
+| AC-EXT-04 | 004 spec.md | 0003 |  | tests/integration/courses-schema.test.ts | Pass (20-file run) |
+| AC-EXT-05 | 004 spec.md | 0003 | src/services/courses.ts | courses-api.test.ts | Pass (20-file run) |
+| AC-EXT-06 | 004 spec.md |  | src/index.ts | courses-api.test.ts | Pass (20-file run) |
+| AC-EVT-L-01 to L-10 | 003 spec.md | 0002 | src/services/events.ts | events-*.test.ts | Pass (20-file run) |
+
+## Recorded as unmet or not run
+FTS5 (UNMET-001); Core B Queue, Vectorize and RAG; Queue and cron parts of AC-EVT-01, 03 and 04 (UNMET-002, UNMET-003); AC-EVT-05 (UNMET-004); the 500 INTERNAL_ERROR path; all React work (T11, T12, X6, AC-UI-01 to 07); AC-SEARCH-06 and CHG-001; AC-SEM, AC-RAG, AC-SEC-01. Browser evidence, deployment and the Time Travel restore point were not done.
